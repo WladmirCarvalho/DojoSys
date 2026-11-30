@@ -23,7 +23,7 @@ public class DojoSysGUI extends JFrame {
         this.dojo = DojoManager.getInstancia();
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(900, 480);
+        setSize(980, 480);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
@@ -58,6 +58,7 @@ public class DojoSysGUI extends JFrame {
         JButton btnAdicionarGrau = new JButton("Adicionar Grau");
         JButton btnRemoverGrau = new JButton("Remover Grau");
         JButton btnMensalidade = new JButton("Mensalidade");
+        JButton btnRemover = new JButton("Remover");
         JButton btnAtualizar = new JButton("Atualizar Lista");
 
         painelBotoes.add(btnCadastrarAluno);
@@ -66,6 +67,7 @@ public class DojoSysGUI extends JFrame {
         painelBotoes.add(btnAdicionarGrau);
         painelBotoes.add(btnRemoverGrau);
         painelBotoes.add(btnMensalidade);
+        painelBotoes.add(btnRemover);
         painelBotoes.add(btnAtualizar);
         add(painelBotoes, BorderLayout.SOUTH);
 
@@ -76,6 +78,7 @@ public class DojoSysGUI extends JFrame {
         btnAdicionarGrau.addActionListener(e -> adicionarGrauSelecionado());
         btnRemoverGrau.addActionListener(e -> removerGrauSelecionado());
         btnMensalidade.addActionListener(e -> alterarMensalidadeSelecionado());
+        btnRemover.addActionListener(e -> removerSelecionado());
         btnAtualizar.addActionListener(e -> carregarTabela());
 
         carregarTabela();
@@ -284,6 +287,29 @@ public class DojoSysGUI extends JFrame {
                 JOptionPane.showMessageDialog(this, "Mensalidade atualizada com sucesso!");
             } catch (IllegalArgumentException ex) {
                 mostrarAviso(ex.getMessage());
+            } catch (RuntimeException ex) {
+                mostrarErro(ex.getMessage());
+            }
+        }
+    }
+
+    private void removerSelecionado() {
+        String nome = obterNomeSelecionado();
+        if (nome == null) return;
+
+        int confirmacao = JOptionPane.showConfirmDialog(
+                this,
+                "Tem certeza que deseja remover " + nome + " do sistema?",
+                "Confirmar Remoção",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmacao == JOptionPane.YES_OPTION) {
+            try {
+                dojo.removerMembro(nome);
+                carregarTabela();
+                JOptionPane.showMessageDialog(this, nome + " removido(a) com sucesso!");
             } catch (RuntimeException ex) {
                 mostrarErro(ex.getMessage());
             }
